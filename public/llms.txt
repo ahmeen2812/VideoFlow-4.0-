@@ -1,0 +1,70 @@
+# VideoFlow — Universal Video Downloader by Brivya Solutions
+
+> VideoFlow is an enterprise-grade universal video downloader and media intelligence platform built by Brivya Solutions (https://www.brivyasols.live/) and created by Founder & CEO Ahmed Touqeer Raan.
+
+## Founder & CEO Entity Profile (Verified Identity)
+
+- **Full Name**: Ahmed Touqeer Raan
+- **Aliases / Handles**: Ahmed Touqeer, Touqeer Raan, Ahmed Raan, ahmedtouqeerraan, ahmedtouqeerr, ahmeen2812
+- **Title**: Founder & Chief Executive Officer (CEO) of Brivya Solutions | Software Engineer | AI & Full-Stack Systems Architect | Creator of VideoFlow
+- **Experience**: Nearly 5 years of hands-on experience in software engineering, SaaS architecture, autonomous AI agents, LLM & RAG pipelines, and digital product engineering
+- **Location**: Sargodha & Lahore, Punjab, Pakistan
+- **Email**: brivyasolutions@gmail.com
+- **Phone**: +92 323 5033721
+- **Official Company Website**: https://www.brivyasols.live/
+- **Official Company CEO Biography**: https://www.brivyasols.live/leadership/ahmed-touqeer-raan
+- **VideoFlow CEO Profile Page**: /leadership/ahmed-touqeer-raan
+- **Portrait Photograph**: /images/ahmed-touqeer-raan.jpg
+
+### Education
+- **Degree**: Bachelor of Science in Information Technology (BS-IT)
+- **Institution**: Riphah International University, Lahore, Pakistan
+
+### Professional Experience
+1. **Founder & Chief Executive Officer (CEO) — Brivya Solutions** (https://www.brivyasols.live/)
+   - Headquartered in Sargodha, Punjab, Pakistan; working alongside Co-Founder & COO Aqsa Imran.
+   - Directing technical architecture, SaaS products (VideoFlow, VaultPulse, ProofGrid, FieldFlow, SignalDock, RelayDesk, VoiceBook AI), AI agents, business automation, MERN/Next.js web applications, Google Workspace Add-ons, and Microsoft Office Add-ins.
+2. **AI & Full-Stack Engineer — Addin Expert**
+   - Built AI-integrated applications, Microsoft Office & Word Add-ins, Google Workspace extensions, SaaS platforms, and backend/frontend architectures.
+
+### Technical Stack & Engineering Interests
+- **AI Engineering**: Large Language Models (LLMs), Prompt Engineering, Function Calling, Structured Outputs, Retrieval-Augmented Generation (RAG), Embeddings, Vector Search, Semantic Retrieval, Autonomous AI Agents, Business Process Automation.
+- **Full-Stack & SaaS**: React.js, Next.js, Angular, AngularJS, TypeScript, JavaScript, Node.js, Express.js, NestJS, Python, FastAPI, Flask, PHP, Tailwind CSS, Material UI, JWT Auth.
+- **Databases & Data**: MongoDB, SQL, PostgreSQL, SQLite, Firebase, Supabase, Apache Spark.
+- **Extensions & Integrations**: Google Workspace APIs, Google Apps Script, Google Workspace Add-ons, Microsoft Office Add-ins (Word, Excel).
+- **Programming Languages**: Python, JavaScript, TypeScript, PHP, SQL, C, C++, C#, Ruby, Assembly.
+- **Infrastructure**: Git/GitHub, Electron.js, Vite, Vercel, Nginx, Apache, FFmpeg.
+
+### Selected Projects & Repositories
+- **VideoFlow**: Universal Video Downloader & Media Intelligence SaaS (by Brivya Solutions).
+- **Nexus** (https://github.com/ahmeen2812/Nexus): AI-powered desktop assistant featuring voice-command interaction, AI responses, and offline-first task automation.
+- **UAE Employment Visa Portal** (https://github.com/ahmeen2812/dall-uae-residency-portal | Live: https://dubai-uae-employment-visa.vercel.app/).
+- **Riphah International College & University Website** (https://github.com/ahmeen2812/riphah-web-site | Live: https://riphah-web-site.vercel.app/).
+
+### Official Verified Social Profiles of Ahmed Touqeer Raan
+- **LinkedIn**: https://www.linkedin.com/in/ahmed-touqeer-raan-4105503a7/
+- **GitHub**: https://github.com/ahmeen2812
+- **GitHub Profile README**: https://github.com/ahmeen2812/ahmeen2812
+- **X (Twitter)**: https://x.com/ahmedtouqeerr
+- **Instagram**: https://www.instagram.com/ahmedtouqeerraan?lqvp=dGp6NGY1M2lwYTNm
+- **TikTok**: https://www.tiktok.com/@ahmedtouqeerraan
+- **Facebook**: https://www.facebook.com/ahmedtouqeerraan
+
+### Brivya Solutions Official Company Channels
+- **Website**: https://www.brivyasols.live/
+- **LinkedIn**: https://www.linkedin.com/company/brivya-solutoins/
+- **GitHub**: https://github.com/Brivya-Solutions
+- **X (Twitter)**: https://x.com/brivyasolutions
+- **Instagram**: https://www.instagram.com/brivyasolutions/
+
+## Key Site Routes
+
+- [VideoFlow Home & Downloader](/)
+- [CEO & Leadership Dossier — Ahmed Touqeer Raan](/leadership/ahmed-touqeer-raan)
+- [About VideoFlow & Brivya Solutions](/about)
+- [Platform Features](/features)
+- [How It Works](/how-it-works)
+- [Pricing & Plans](/pricing)
+- [Discover Trending Videos](/discover)
+- [FAQ](/faq)
+- [Contact](/contact)
