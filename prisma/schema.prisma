@@ -1,0 +1,379 @@
+// Prisma Schema for Universal Video Downloader & Media Processing Platform (VideoFlow 4.0)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String             @id @default(uuid())
+  email           String             @unique
+  passwordHash    String?
+  name            String?
+  role            String             @default("USER") // "USER" | "ADMIN"
+  authProvider    String             @default("CREDENTIALS") // "CREDENTIALS" | "GOOGLE" | "EMAIL_OTP"
+  googleId        String?            @unique
+  planSlug        String             @default("free") // "free" | "pro" | "studio"
+  isSuspended     Boolean            @default(false)
+  dailyJobsLimit  Int                @default(50)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  sessions          Session[]
+  connectedAccounts ConnectedAccount[]
+  downloadJobs      DownloadJob[]
+  mediaFiles        MediaFile[]
+  processingJobs    ProcessingJob[]
+  downloadHistory   DownloadHistory[]
+  batchJobs         BatchJob[]
+  auditLogs         AuditLog[]
+  subscription      UserSubscription?
+  transactions      PaymentTransaction[]
+  preference        UserPreference?
+  activitySignals   UserActivitySignal[]
+  savedCollections  SavedCollection[]
+  securityLogs      SecurityAuditLog[]
+
+  @@index([email])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  token        String   @unique
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+model VerificationCode {
+  id          String   @id @default(uuid())
+  email       String
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(5)
+  isUsed      Boolean  @default(false)
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([email])
+}
+
+model SubscriptionPlan {
+  id                    String             @id @default(uuid())
+  name                  String             @unique // "FREE", "PRO", "STUDIO"
+  slug                  String             @unique // "free", "pro", "studio"
+  description           String?
+  priceMonthly          Int                @default(0) // in cents e.g. 0, 999 for $9.99
+  priceYearly           Int                @default(0) // in cents e.g. 0, 9900 for $99.00
+  currency              String             @default("USD")
+  dailyDownloadsLimit   Int                @default(5)
+  batchUrlsLimit        Int                @default(1)
+  maxConcurrentJobs     Int                @default(2)
+  canUseChannelExplorer Boolean            @default(false)
+  canUsePlaylistExplorer Boolean           @default(false)
+  canSaveCollections    Boolean            @default(false)
+  priorityQueue         Boolean            @default(false)
+  adFree                Boolean            @default(false)
+  historyRetentionDays  Int                @default(7)
+  isActive              Boolean            @default(true)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  subscriptions         UserSubscription[]
+}
+
+model UserSubscription {
+  id                     String             @id @default(uuid())
+  userId                 String             @unique
+  planId                 String
+  status                 String             @default("ACTIVE") // ACTIVE, PENDING, TRIAL, PAST_DUE, CANCELLED, EXPIRED, REFUNDED, SUSPENDED
+  billingInterval        String             @default("month") // "month" | "year"
+  paymentProvider        String             @default("NONE") // "PADDLE", "MANUAL", "NONE"
+  providerSubscriptionId String?
+  providerCustomerId     String?
+  currentPeriodStart     DateTime           @default(now())
+  currentPeriodEnd       DateTime
+  cancelAtPeriodEnd      Boolean            @default(false)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                   SubscriptionPlan   @relation(fields: [planId], references: [id])
+  transactions           PaymentTransaction[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model PaymentTransaction {
+  id             String            @id @default(uuid())
+  userId         String
+  subscriptionId String?
+  provider       String            // "PADDLE", "MANUAL"
+  transactionId  String            @unique
+  amount         Int               // in cents
+  currency       String            @default("USD")
+  status         String            @default("SUCCEEDED") // "SUCCEEDED", "PENDING", "FAILED", "REFUNDED"
+  metadataJson   String?
+  createdAt      DateTime          @default(now())
+
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription   UserSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([transactionId])
+}
+
+model UserPreference {
+  id                     String   @id @default(uuid())
+  userId                 String   @unique
+  personalizationEnabled Boolean  @default(true)
+  interests              String?  // JSON array of categories
+  favoritePlatforms      String?  // JSON array of platform keys
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserActivitySignal {
+  id          String   @id @default(uuid())
+  userId      String
+  actionType  String   // "PASTE_URL", "QUEUE_ADD", "DOWNLOAD", "EXPLORE_CATEGORY", "SAVE_COLLECTION"
+  category    String?
+  platform    String?
+  metadataJson String?
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model SavedCollection {
+  id           String   @id @default(uuid())
+  userId       String
+  type         String   // "CHANNEL" | "PLAYLIST"
+  platform     String
+  originalUrl  String
+  title        String
+  thumbnailUrl String?
+  itemCount    Int      @default(0)
+  metadataJson String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SecurityAuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  eventType   String   // "LOGIN_SUCCESS", "LOGIN_FAILED", "OTP_REQUESTED", "OTP_VERIFIED", "OTP_FAILED", "ENTITLEMENT_DENIED", "SUSPICIOUS_ACTIVITY", "ADMIN_ACTION", "WEBHOOK_VERIFIED", "WEBHOOK_FAILED"
+  severity    String   @default("LOW") // "LOW", "MEDIUM", "HIGH", "CRITICAL"
+  ipAddress   String?
+  userAgent   String?
+  detailsJson String?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model ConnectedAccount {
+  id           String    @id @default(uuid())
+  userId       String
+  platform     String    // "youtube" | "tiktok" | "meta" | "vimeo" | "twitter"
+  accountId    String
+  accessToken  String
+  refreshToken String?
+  tokenExpires DateTime?
+  profileData  String?   // JSON string
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platform])
+}
+
+model DownloadJob {
+  id             String    @id @default(uuid())
+  userId         String?
+  guestId        String?
+  url            String
+  platform       String
+  status         String    @default("WAITING") // WAITING, VALIDATING, DETECTING, RETRIEVING, PREPARING, PROCESSING, READY, DOWNLOADING, COMPLETED, FAILED
+  progress       Int       @default(0)
+  errorMessage   String?
+  metadataJson   String?   // Cached media title, duration, author, formats
+  selectedFormat String?
+  outputFileName String?
+  outputFilePath String?
+  outputFileSize BigInt?
+  durationSec    Float?
+  isBatch        Boolean   @default(false)
+  batchJobId     String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  batchJob       BatchJob? @relation(fields: [batchJobId], references: [id], onDelete: SetNull)
+  mediaFiles     MediaFile[]
+  history        DownloadHistory[]
+
+  @@index([status])
+  @@index([userId])
+  @@index([guestId])
+}
+
+model MediaFile {
+  id              String       @id @default(uuid())
+  userId          String?
+  downloadJobId   String?
+  originalName    String
+  fileName        String
+  filePath        String
+  mimeType        String
+  sizeBytes       BigInt
+  width           Int?
+  height          Int?
+  durationSeconds Float?
+  format          String
+  storageDriver   String       @default("local") // "local" | "s3" | "r2"
+  expiresAt       DateTime
+  createdAt       DateTime     @default(now())
+
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  downloadJob     DownloadJob? @relation(fields: [downloadJobId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model ProcessingJob {
+  id             String    @id @default(uuid())
+  userId         String?
+  guestId        String?
+  toolType       String    // "CONVERT" | "COMPRESS" | "TRIM" | "RESIZE" | "EXTRACT_AUDIO" | "THUMBNAIL" | "METADATA"
+  inputFileName  String
+  inputFilePath  String
+  outputFileName String?
+  outputFilePath String?
+  status         String    @default("WAITING") // WAITING, PROCESSING, COMPLETED, FAILED
+  progress       Int       @default(0)
+  parametersJson String?   // JSON representation of tool settings
+  errorMessage   String?
+  durationMs     Int?
+  outputSize     BigInt?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([userId])
+}
+
+model DownloadHistory {
+  id          String       @id @default(uuid())
+  userId      String
+  jobId       String?
+  title       String
+  platform    String
+  format      String
+  fileSize    BigInt?
+  sourceUrl   String
+  status      String       @default("COMPLETED")
+  createdAt   DateTime     @default(now())
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  downloadJob DownloadJob? @relation(fields: [jobId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model BatchJob {
+  id             String        @id @default(uuid())
+  userId         String?
+  guestId        String?
+  name           String
+  totalItems     Int           @default(0)
+  completedItems Int           @default(0)
+  failedItems    Int           @default(0)
+  status         String        @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  zipFilePath    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  jobs           DownloadJob[]
+
+  @@index([userId])
+}
+
+model PlatformIntegration {
+  id             String    @id @default(uuid())
+  platformKey    String    @unique // "youtube", "tiktok", "vimeo", etc.
+  name           String
+  isEnabled      Boolean   @default(true)
+  authType       String    @default("NONE") // "NONE" | "API_KEY" | "OAUTH2" | "PUBLIC_OEMBED"
+  status         String    @default("ACTIVE") // "ACTIVE" | "DEGRADED" | "NOT_CONFIGURED" | "DISABLED"
+  capabilities   String    // JSON: array of ["METADATA", "DOWNLOAD", "CONVERT", "PREVIEW"]
+  configJson     String?   // Masked credentials / config info
+  lastCheckedAt  DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model UsageStatistic {
+  id                    String   @id @default(uuid())
+  date                  String   @unique // "YYYY-MM-DD"
+  totalJobs             Int      @default(0)
+  completedJobs         Int      @default(0)
+  failedJobs            Int      @default(0)
+  totalBytesProcessed   BigInt   @default(0)
+  guestJobsCount        Int      @default(0)
+  registeredJobsCount   Int      @default(0)
+}
+
+model SystemSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String
+  ipAddress   String?
+  detailsJson String?
+  createdAt   DateTime @default(now())
+
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+}
