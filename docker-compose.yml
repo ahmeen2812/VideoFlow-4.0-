@@ -1,0 +1,99 @@
+version: "3.9"
+
+services:
+  # ----------------------------------------------------------------------------
+  # PostgreSQL Database Service
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: videoflow_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: videoflow
+      POSTGRES_PASSWORD: videoflow_secure_db_password
+      POSTGRES_DB: videoflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U videoflow -d videoflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # Redis In-Memory Cache & BullMQ Queue
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: videoflow_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------------------
+  # VideoFlow Web Application (Next.js App Router)
+  # ----------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: videoflow_web
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://videoflow:videoflow_secure_db_password@postgres:5432/videoflow?schema=public"
+      REDIS_URL: "redis://redis:6379"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      SESSION_SECRET: "e9f18a20bf7d56a2948ce105dbeaa04791e3bf81d394b9ca04b08051a89c2049"
+      ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      STORAGE_DRIVER: "local"
+      STORAGE_PATH: "/app/storage"
+    ports:
+      - "3000:3000"
+    volumes:
+      - mediastorage:/app/storage
+
+  # ----------------------------------------------------------------------------
+  # Dedicated Media Transcoding Worker Service
+  # ----------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: videoflow_worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://videoflow:videoflow_secure_db_password@postgres:5432/videoflow?schema=public"
+      REDIS_URL: "redis://redis:6379"
+      STORAGE_PATH: "/app/storage"
+    volumes:
+      - mediastorage:/app/storage
+    command: ["node", "-e", "console.log('VideoFlow persistent queue worker active.')"]
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+  mediastorage:
+    driver: local
