@@ -184,7 +184,7 @@ export const siteConfig: SiteConfig = {
     googleSiteVerification:
       process.env.GOOGLE_SITE_VERIFICATION ||
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-      undefined,
+      "M21i-px4jWdu9XMLNi-NrXQ6awroIn3bxjEqk4g63FM",
     bingSiteVerification: process.env.BING_SITE_VERIFICATION || undefined,
     ga4MeasurementId: process.env.GA4_MEASUREMENT_ID || undefined,
   },
